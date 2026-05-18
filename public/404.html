@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <meta name="google" content="notranslate" />
+    <title>404 - Page Not Found | SIKADIR</title>
+
+    <!-- Tailwind CSS CDN (same as reference) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Brand & colour config (identical to landing page) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            red: '#DC2626',
+                            'red-dark': '#B91C1C',
+                            gray: '#6B7280',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.6s ease-out',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Font Awesome (consistent icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+
+    <!-- Favicon (same as main site) -->
+    <link rel="icon" href="/assets/icon-192.png?v=99" />
+</head>
+
+<body class="bg-gradient-to-br from-white via-red-50/30 to-gray-50 min-h-screen flex flex-col items-center justify-center px-4">
+
+    <!-- Minimal header with logo only (optional, keeps brand visible) -->
+    <div class="absolute top-6 left-6 flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl overflow-hidden shadow-md">
+            <img src="../assets/icon-192.png" alt="SIKADIR Logo" class="w-full h-full object-cover" />
+        </div>
+        <h1 class="text-xl font-bold text-brand-red">SIKADIR</h1>
+    </div>
+
+    <!-- Main 404 content -->
+    <main class="text-center animate-fade-in max-w-lg mx-auto">
+        <!-- Large error icon -->
+        <div class="animate-float inline-block mb-6">
+            <div class="w-24 h-24 bg-red-100 rounded-full flex items-center justify-center mx-auto shadow-lg">
+                <i class="fas fa-exclamation-triangle text-5xl text-brand-red"></i>
+            </div>
+        </div>
+
+        <h2 class="text-7xl sm:text-8xl font-extrabold text-brand-red tracking-tight">404</h2>
+        <h3 class="text-2xl sm:text-3xl font-bold text-gray-800 mt-2">Halaman Tidak Ditemukan</h3>
+        <p class="text-brand-gray mt-4 text-base sm:text-lg leading-relaxed">
+            Maaf, halaman yang Anda cari tidak tersedia.<br />
+            Mungkin telah dipindahkan atau alamat URL salah ketik.
+        </p>
+
+        <!-- Action button -->
+        <a href="/home"
+            class="mt-8 inline-flex items-center px-8 py-3.5 bg-brand-red hover:bg-brand-red-dark text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-brand-red focus:ring-offset-2">
+            <i class="fas fa-home mr-2"></i> Kembali ke Beranda
+        </a>
+    </main>
+
+    <!-- Footer note (light) -->
+    <footer class="absolute bottom-4 text-sm text-brand-gray/60">
+        &copy; 2025 SIKADIR - All rights reserved.
+    </footer>
+
+</body>
+</html>

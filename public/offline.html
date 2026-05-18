@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google" content="notranslate">
+  <title>Offline</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'brand-gray': '#707278',
+            'brand-red': '#D21D24',
+            'brand-red-dark': '#b01a20',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen flex items-center justify-center p-4">
+
+  <main class="max-w-md w-full text-center">
+    <!-- Ikon Offline -->
+    <div class="mb-8">
+      <div class="inline-flex items-center justify-center w-28 h-28 bg-white rounded-full shadow-xl">
+        <i class="fas fa-wifi text-6xl text-brand-red"></i>
+        <i class="fas fa-slash text-6xl text-brand-red absolute opacity-80" style="transform: translateX(4px);"></i>
+      </div>
+    </div>
+
+    <!-- Pesan Utama -->
+    <section class="bg-white rounded-2xl shadow-2xl p-8 mb-6">
+      <h1 class="text-3xl font-bold text-brand-gray mb-3">Anda Sedang Offline</h1>
+      <p class="text-brand-gray/80 leading-relaxed">
+        Koneksi internet terputus. Silakan periksa jaringan Anda dan coba lagi.
+      </p>
+    </section>
+
+    <!-- Tombol Coba Lagi -->
+    <button onclick="window.location.reload()"
+            class="w-full bg-brand-red hover:bg-brand-red-dark text-white font-semibold py-3 px-8 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl active:scale-95 flex items-center justify-center gap-2">
+      <i class="fas fa-redo-alt"></i>
+      Coba Lagi
+    </button>
+
+    <p class="mt-6 text-sm text-brand-gray/60">
+      Jika masalah berlanjut, hubungi administrator.
+    </p>
+  </main>
+
+</body>
+</html>

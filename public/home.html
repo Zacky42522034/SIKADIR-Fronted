@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <meta name="description"
+        content="SIKADIR - Sistem Kehadiran modern dan terpercaya untuk perusahaan Anda. Kelola absensi dengan mudah, aman, dan real-time." />
+    <meta name="google" content="notranslate" />
+    <title>SIKADIR | Sistem Informasi Kehadiran</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Custom Tailwind Configuration (brand colors etc.) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            red: '#DC2626',
+                            'red-dark': '#B91C1C',
+                            gray: '#6B7280',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    animation: {
+                        'slide-down': 'slideDown 0.3s ease-out',
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'infinite-scroll': 'marquee 30s linear infinite',
+                    },
+                    keyframes: {
+                        slideDown: {
+                            '0%': { opacity: '0', transform: 'translateY(-10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-50%)' },
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js (kept from original, may be used later or removed; kept for compatibility but not used in landing) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <!-- SweetAlert2 (not used in landing, kept for original reference) -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
+    <!-- Supabase (not used in landing) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+
+    <!-- Font Awesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+
+    <!-- Leaflet CSS (kept from original if needed for map sections; not used in landing) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <!-- Leaflet JS (not used) -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" href="/assets/icon-192.png?v=99" />
+
+    <!-- Additional custom styles for gradient fade on carousel -->
+    <style>
+        /* Gradient masks for infinite carousel */
+        .carousel-mask-left {
+            mask-image: linear-gradient(to right, transparent, black 20%, black 80%, transparent);
+            -webkit-mask-image: linear-gradient(to right, transparent, black 20%, black 80%, transparent);
+        }
+
+        .carousel-mask-right {
+            mask-image: linear-gradient(to left, transparent, black 20%, black 80%, transparent);
+            -webkit-mask-image: linear-gradient(to left, transparent, black 20%, black 80%, transparent);
+        }
+
+        /* For combined fade effect we use both sides */
+        .carousel-fade {
+            mask-image: linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%);
+        }
+    </style>
+</head>
+
+<body class="bg-white text-gray-800 font-sans antialiased">
+
+    <!-- ==================== HEADER / NAVBAR ==================== -->
+    <header class="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-50 transition-all duration-300">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
+            <div class="flex items-center justify-between h-16 lg:h-20">
+
+                <!-- Brand Logo & Name -->
+                <div class="flex items-center space-x-3">
+                    <div
+                        class="w-10 h-10 rounded-xl overflow-hidden shadow-md transform transition-transform hover:scale-105">
+                        <img src="./assets/icon-192.png" alt="SIKADIR Logo" class="w-full h-full object-cover" />
+                    </div>
+                    <div>
+                        <h1 class="text-xl lg:text-2xl font-bold text-brand-red tracking-tight">
+                            SIKADIR
+                        </h1>
+                        <p class="text-xs text-brand-gray hidden sm:block -mt-0.5">Sistem Kehadiran</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home"
+                        class="text-sm font-medium text-gray-700 hover:text-brand-red transition-colors duration-200">Home</a>
+                    <a href="#features"
+                        class="text-sm font-medium text-gray-700 hover:text-brand-red transition-colors duration-200">Fitur</a>
+                    <a href="#about"
+                        class="text-sm font-medium text-gray-700 hover:text-brand-red transition-colors duration-200">Tentang</a>
+                    <a href="#contact"
+                        class="text-sm font-medium text-gray-700 hover:text-brand-red transition-colors duration-200">Kontak</a>
+                    <div class="flex items-center gap-2">
+                        <a href="/login"
+                            class="px-5 py-2.5 text-sm font-semibold text-brand-red bg-red-50 hover:bg-red-100 rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-red focus:ring-offset-2">
+                            <i class="fas fa-sign-in-alt mr-2"></i>Login
+                        </a>
+
+                        <a href="/register"
+                            class="px-5 py-2.5 text-sm font-semibold text-white bg-brand-red hover:bg-brand-red-dark rounded-xl shadow-md hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-red focus:ring-offset-2">
+                            <i class="fas fa-user-plus mr-2"></i>Register
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Mobile Hamburger -->
+                <button id="hamburgerBtn"
+                    class="md:hidden flex items-center justify-center w-10 h-10 text-gray-700 hover:text-brand-red hover:bg-gray-100 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-red"
+                    aria-label="Toggle mobile menu" aria-expanded="false">
+                    <i id="hamburgerIcon" class="fas fa-bars text-2xl transition-transform duration-300"></i>
+                </button>
+            </div>
+
+            <!-- Mobile Dropdown Menu -->
+            <div id="mobileMenu"
+                class="md:hidden hidden flex-col space-y-2 pb-4 pt-2 animate-slide-down border-t border-gray-100 mt-1">
+                <a href="#home"
+                    class="mobile-nav-link w-full text-left px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl transition-all duration-200 flex items-center space-x-3">
+                    <i class="fas fa-home w-5 text-center"></i>
+                    <span>Home</span>
+                </a>
+                <a href="#features"
+                    class="mobile-nav-link w-full text-left px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl transition-all duration-200 flex items-center space-x-3">
+                    <i class="fas fa-star w-5 text-center"></i>
+                    <span>Fitur</span>
+                </a>
+                <a href="#about"
+                    class="mobile-nav-link w-full text-left px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl transition-all duration-200 flex items-center space-x-3">
+                    <i class="fas fa-info-circle w-5 text-center"></i>
+                    <span>Tentang</span>
+                </a>
+                <a href="#contact"
+                    class="mobile-nav-link w-full text-left px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl transition-all duration-200 flex items-center space-x-3">
+                    <i class="fas fa-envelope w-5 text-center"></i>
+                    <span>Kontak</span>
+                </a>
+                <a href="/login"
+                    class="w-full text-left px-4 py-3 text-sm font-semibold text-brand-red bg-red-50 hover:bg-red-100 rounded-xl transition-all duration-200 flex items-center space-x-3">
+                    <i class="fas fa-sign-in-alt w-5 text-center"></i>
+                    <span>Login</span>
+                </a>
+                <a href="/register"
+                    class="w-full text-left px-4 py-3 text-sm font-semibold text-white bg-brand-red hover:bg-brand-red-dark rounded-xl shadow-md transition-all duration-200 flex items-center space-x-3">
+                    <i class="fas fa-user-plus w-5 text-center"></i>
+                    <span>Register</span>
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main>
+        <!-- 1. HERO SECTION -->
+        <section id="home"
+            class="relative overflow-hidden bg-gradient-to-br from-white via-red-50/30 to-white pt-16 pb-24 lg:pt-24 lg:pb-32">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center lg:text-left">
+                <div class="grid lg:grid-cols-2 gap-10 items-center">
+                    <!-- Hero Text -->
+                    <div class="animate-fade-in space-y-6">
+                        <span
+                            class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-brand-red mb-2">
+                            🚀 Hadir dengan teknologi terbaru
+                        </span>
+                        <h2 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-900 leading-tight">
+                            Sistem <span class="text-brand-red">Kehadiran</span> Informasi untuk Bisnis Anda
+                        </h2>
+                        <p class="text-lg text-brand-gray max-w-xl">
+                            Kelola absensi karyawan dengan mudah, aman, dan real-time. Dilengkapi fitur pengenalan
+                            wajah, geotagging, dan laporan otomatis.
+                        </p>
+                        <div class="flex flex-wrap gap-4 justify-center lg:justify-start">
+                            <a href="/register"
+                                class="px-8 py-3.5 bg-brand-red hover:bg-brand-red-dark text-white font-semibold rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-0.5">
+                                Mulai Sekarang <i class="fas fa-arrow-right ml-2"></i>
+                            </a>
+                            <a href="#features"
+                                class="px-8 py-3.5 bg-white border-2 border-gray-200 hover:border-brand-red text-gray-700 hover:text-brand-red font-semibold rounded-xl transition-all duration-300">
+                                Pelajari Fitur
+                            </a>
+                        </div>
+                    </div>
+                    <div class="flex justify-center lg:justify-end animate-fade-in">
+                        <div
+                            class="relative w-full max-w-lg h-[260px] sm:h-[340px] md:h-[420px] rounded-3xl overflow-hidden">
+
+                            <!-- Slider -->
+                            <div id="heroSlider" class="relative w-full h-full overflow-hidden">
+
+                                <!-- Slide 1 -->
+                                <img src="../assets/slide1.webp"
+                                    class="slide absolute inset-0 w-full h-full object-contain transition-opacity duration-700"
+                                    alt="Dashboard Desktop" loading="eager" decoding="async" fetchpriority="high">
+
+                                <!-- Slide 2 -->
+                                <img src="../assets/slide2.webp"
+                                    class="slide absolute inset-0 w-full h-full object-contain opacity-0 transition-opacity duration-700"
+                                    alt="Dashboard Mobile" loading="lazy" decoding="async">
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+            <!-- Decorative bottom wave -->
+            <div class="absolute bottom-0 left-0 right-0">
+                <svg viewBox="0 0 1440 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M0 50L48 45C96 40 192 30 288 35C384 40 480 60 576 65C672 70 768 60 864 50C960 40 1056 30 1152 35C1248 40 1344 60 1392 70L1440 80V100H1392C1344 100 1248 100 1152 100C1056 100 960 100 864 100C768 100 672 100 576 100C480 100 384 100 288 100C192 100 96 100 48 100H0V50Z"
+                        fill="#ffffff" />
+                </svg>
+            </div>
+        </section>
+
+        <!-- 2. INFINITE TEXT CAROUSEL -->
+        <section class="py-10 bg-gray-50 overflow-hidden relative" aria-label="Technology highlights">
+            <div class="carousel-fade relative w-full max-w-7xl mx-auto px-4">
+                <!-- The scrolling container -->
+                <div class="flex space-x-12 animate-infinite-scroll whitespace-nowrap" style="width: max-content;">
+                    <!-- Duplicate items for seamless loop -->
+                    <span class="text-xl font-bold text-gray-700 flex items-center space-x-2"><i
+                            class="fas fa-bolt text-brand-red"></i> <span>Fast Performance</span></span>
+                    <span class="text-xl font-bold text-gray-700 flex items-center space-x-2"><i
+                            class="fas fa-shield-alt text-brand-red"></i> <span>Secure System</span></span>
+                    <span class="text-xl font-bold text-gray-700 flex items-center space-x-2"><i
+                            class="fas fa-mobile-alt text-brand-red"></i> <span>Responsive Design</span></span>
+                    <span class="text-xl font-bold text-gray-700 flex items-center space-x-2"><i
+                            class="fas fa-brain text-brand-red"></i> <span>AI Powered</span></span>
+
+                    <!-- Duplicate for loop -->
+                    <span class="text-xl font-bold text-gray-700 flex items-center space-x-2"><i
+                            class="fas fa-bolt text-brand-red"></i> <span>Fast Performance</span></span>
+                    <span class="text-xl font-bold text-gray-700 flex items-center space-x-2"><i
+                            class="fas fa-shield-alt text-brand-red"></i> <span>Secure System</span></span>
+                    <span class="text-xl font-bold text-gray-700 flex items-center space-x-2"><i
+                            class="fas fa-mobile-alt text-brand-red"></i> <span>Responsive Design</span></span>
+                    <span class="text-xl font-bold text-gray-700 flex items-center space-x-2"><i
+                            class="fas fa-brain text-brand-red"></i> <span>AI Powered</span></span>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. FEATURES SECTION -->
+        <section id="features" class="py-20 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-14 animate-fade-in">
+                    <h2 class="text-3xl lg:text-4xl font-bold text-gray-900">Fitur <span
+                            class="text-brand-red">Unggulan</span></h2>
+                    <p class="mt-3 text-brand-gray max-w-2xl mx-auto">Solusi lengkap untuk manajemen kehadiran
+                        yang meningkatkan produktivitas tim Anda.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Feature Card 1 -->
+                    <div
+                        class="group bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 p-6 border border-gray-100 hover:border-brand-red/30 transform hover:-translate-y-1">
+                        <div
+                            class="w-14 h-14 bg-red-100 rounded-xl flex items-center justify-center mb-5 group-hover:bg-brand-red transition-colors duration-300">
+                            <i class="fas fa-camera text-2xl text-brand-red group-hover:text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Pengenalan Wajah</h3>
+                        <p class="text-brand-gray">Absensi dengan teknologi face recognition akurat dan cepat, mencegah
+                            kecurangan.</p>
+                    </div>
+                    <!-- Feature Card 2 -->
+                    <div
+                        class="group bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 p-6 border border-gray-100 hover:border-brand-red/30 transform hover:-translate-y-1">
+                        <div
+                            class="w-14 h-14 bg-red-100 rounded-xl flex items-center justify-center mb-5 group-hover:bg-brand-red transition-colors duration-300">
+                            <i class="fas fa-map-marker-alt text-2xl text-brand-red group-hover:text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Geotagging</h3>
+                        <p class="text-brand-gray">Lacak lokasi absensi secara real-time untuk memastikan kehadiran di
+                            area yang ditentukan.</p>
+                    </div>
+                    <!-- Feature Card 3 -->
+                    <div
+                        class="group bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 p-6 border border-gray-100 hover:border-brand-red/30 transform hover:-translate-y-1">
+                        <div
+                            class="w-14 h-14 bg-red-100 rounded-xl flex items-center justify-center mb-5 group-hover:bg-brand-red transition-colors duration-300">
+                            <i class="fas fa-chart-bar text-2xl text-brand-red group-hover:text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Laporan Otomatis</h3>
+                        <p class="text-brand-gray">Generate laporan kehadiran harian, mingguan, dan bulanan dalam satu
+                            klik.</p>
+                    </div>
+                    <!-- Feature Card 4 -->
+                    <div
+                        class="group bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 p-6 border border-gray-100 hover:border-brand-red/30 transform hover:-translate-y-1">
+                        <div
+                            class="w-14 h-14 bg-red-100 rounded-xl flex items-center justify-center mb-5 group-hover:bg-brand-red transition-colors duration-300">
+                            <i class="fas fa-clock text-2xl text-brand-red group-hover:text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Real‑time Monitoring</h3>
+                        <p class="text-brand-gray">Pantau status kehadiran seluruh karyawan secara langsung dari
+                            dashboard.</p>
+                    </div>
+                    <!-- Feature Card 5 -->
+                    <div
+                        class="group bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 p-6 border border-gray-100 hover:border-brand-red/30 transform hover:-translate-y-1">
+                        <div
+                            class="w-14 h-14 bg-red-100 rounded-xl flex items-center justify-center mb-5 group-hover:bg-brand-red transition-colors duration-300">
+                            <i class="fas fa-lock text-2xl text-brand-red group-hover:text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Keamanan Data</h3>
+                        <p class="text-brand-gray">Data disimpan dengan perlindungan tingkat tinggi dan infrastruktur
+                            cloud aman.</p>
+                    </div>
+                    <!-- Feature Card 6 -->
+                    <div
+                        class="group bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 p-6 border border-gray-100 hover:border-brand-red/30 transform hover:-translate-y-1">
+                        <div
+                            class="w-14 h-14 bg-red-100 rounded-xl flex items-center justify-center mb-5 group-hover:bg-brand-red transition-colors duration-300">
+                            <i class="fas fa-mobile-alt text-2xl text-brand-red group-hover:text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Akses Multi‑platform</h3>
+                        <p class="text-brand-gray">Gunakan melalui browser, smartphone, atau tablet kapan saja, di mana
+                            saja.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. ABOUT SECTION -->
+        <section id="about" class="py-20 bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid lg:grid-cols-2 gap-12 items-center">
+                    <!-- Image / Illustration -->
+                    <div class="flex justify-center animate-fade-in">
+                        <img src="../assets/about.png" alt="Hero Image" class="w-80 lg:w-96 h-auto object-contain">
+                    </div>
+                    <!-- About Text -->
+                    <div class="space-y-5 animate-fade-in">
+                        <span
+                            class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-brand-red">Tentang
+                            Kami</span>
+                        <h2 class="text-3xl lg:text-4xl font-bold text-gray-900">Kenapa Memilih <span
+                                class="text-brand-red">SIKADIR</span>?</h2>
+                        <p class="text-brand-gray leading-relaxed">
+                            SIKADIR merupakan platform sistem informasi kehadiran yang membantu perusahaan mengelola
+                            absensi karyawan secara lebih mudah, akurat, dan efisien. Didukung teknologi pengenalan
+                            wajah, geotagging, dan analitik modern, SIKADIR menghadirkan solusi kehadiran yang cepat,
+                            aman, dan terintegrasi.
+                        </p>
+                        <p class="text-brand-gray leading-relaxed">
+                            Didukung oleh tim profesional dan infrastruktur cloud yang handal, SIKADIR siap menjadi
+                            mitra terpercaya untuk kebutuhan manajemen kehadiran Anda.
+                        </p>
+                        <a href="/register"
+                            class="inline-flex items-center px-8 py-3.5 bg-brand-red hover:bg-brand-red-dark text-white font-semibold rounded-xl shadow-lg transition-all duration-300">
+                            Bergabung Sekarang <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. CONTACT SECTION -->
+        <section id="contact" class="py-20 bg-white">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12 animate-fade-in">
+                    <h2 class="text-3xl lg:text-4xl font-bold text-gray-900">Hubungi <span
+                            class="text-brand-red">Kami</span></h2>
+                    <p class="mt-3 text-brand-gray">Ada pertanyaan atau ingin demo? Isi formulir berikut dan tim kami
+                        akan segera merespons.</p>
+                </div>
+                <div class="bg-white rounded-3xl shadow-2xl border border-gray-100 p-6 sm:p-10 animate-fade-in">
+                    <form id="contactForm" class="space-y-6"
+                        onsubmit="event.preventDefault(); alert('Pesan Anda telah terkirim! (Demo)');">
+                        <div class="grid sm:grid-cols-2 gap-6">
+                            <div>
+                                <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Nama
+                                    Lengkap</label>
+                                <input type="text" id="name" required
+                                    class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-red focus:border-brand-red transition-all duration-200"
+                                    placeholder="Andi Pratama">
+                            </div>
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                                <input type="email" id="email" required
+                                    class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-red focus:border-brand-red transition-all duration-200"
+                                    placeholder="andi@perusahaan.com">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="message" class="block text-sm font-medium text-gray-700 mb-1">Pesan</label>
+                            <textarea id="message" rows="4" required
+                                class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-red focus:border-brand-red transition-all duration-200"
+                                placeholder="Tulis pesan Anda di sini..."></textarea>
+                        </div>
+                        <div class="text-center">
+                            <button type="submit"
+                                class="px-10 py-3.5 bg-brand-red hover:bg-brand-red-dark text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-brand-red focus:ring-offset-2">
+                                Kirim Pesan <i class="fas fa-paper-plane ml-2"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+    <button id="fabButton"
+        class="fixed bottom-6 right-6 w-14 h-14 bg-brand-red hover:bg-brand-red-dark text-white rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-110 transition-all duration-300 flex items-center justify-center z-20 focus:outline-none focus:ring-2 focus:ring-brand-red focus:ring-offset-2"
+        aria-label="Add new absence">
+        <i class="fas fa-plus text-2xl"></i>
+    </button>
+
+    <!-- Modal for Adding Data -->
+    <div id="addModal"
+        class="fixed inset-0 bg-black bg-opacity-50 z-30 hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div id="modalContent"
+            class="bg-white rounded-2xl max-w-md w-full p-6 transform scale-95 transition-all duration-300">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-bold text-gray-800">Absen</h3>
+                <button id="closeModal" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <form id="addDataForm">
+                <div class="space-y-4">
+                    <!-- <div id="step1" class="text-center">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Tipe</label>
+                        <select id="addType"
+                            class="block w-3/4 mx-auto px-4 py-2 border text-center border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500">
+                            <option value="" disabled selected hidden>--Pilih Tipe--</option>
+                            <option value="absen">Absensi</option>
+                            <option value="izin">Izin</option>
+                            <option value="sakit">Sakit</option>
+                            <option value="cuti">Cuti</option>
+                        </select>
+                    </div> -->
+
+                    <!-- Step 2: Kamera -->
+                    <div id="step2" class="hidden flex flex-col items-center space-y-4 mt-8">
+                        <video id="video" autoplay playsinline class="w-80 h-60 rounded-xl border"></video>
+
+                        <div id="cameraControls" class="flex justify-center space-x-3">
+
+                            <button type="button" id="captureBtn"
+                                class="px-6 py-2 bg-brand-red hover:bg-red-600 text-white rounded-xl font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-red focus:ring-offset-2">
+                                Capture
+                            </button>
+                        </div>
+
+                        <canvas id="photo" class="hidden w-80 h-60 rounded-xl border"></canvas>
+
+                        <div id="photoControls" class="hidden flex justify-center space-x-3">
+                            <button type="button" id="retakeBtn"
+                                class="px-6 py-2 bg-gray-200 text-gray-700 rounded-xl font-semibold">Retry</button>
+                            <!-- <button type="button" id="nextToStep3"
+                                class="px-6 py-2 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-xl font-semibold">
+                                Next
+                            </button> -->
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Geotag -->
+                    <div id="step3" class="hidden flex flex-col items-center space-y-4 mt-8 w-full max-w-md mx-auto">
+
+                        <h3 class="text-lg font-semibold">Lokasi dan Waktu Anda</h3>
+
+                        <!-- MAP -->
+                        <div id="map" class="w-full h-40 rounded-xl border"></div>
+
+                        <!-- INFO -->
+                        <div class="w-full bg-gray-50 rounded-xl p-4 text-sm text-gray-700 space-y-2">
+
+                            <p id="fullLocation" class="font-semibold text-gray-800">
+                                Memuat lokasi...
+                            </p>
+
+                            <p id="address" class="text-xs text-gray-500"></p>
+
+                            <p id="coords"></p>
+
+                            <p id="localTime"></p>
+
+                        </div>
+
+                        <div class="flex justify-center w-full justify-center space-x-3">
+                            <button type="button" id="backToStep2"
+                                class="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-xl font-semibold transition-all duration-200">
+                                Back
+                            </button>
+                            <button id="submitStep3" type="button"
+                                class="px-6 py-2 bg-brand-red hover:bg-red-600 text-white rounded-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-red focus:ring-offset-2">
+                                Konfirmasi
+                            </button>
+                        </div>
+
+
+                    </div>
+
+                    <div id="step4" class="hidden">
+                        <h3 class="text-lg font-semibold mb-3">Preview Data</h3>
+
+                        <!-- Foto -->
+                        <img id="previewImage" class="w-40 h-40 object-cover mx-auto rounded-xl mb-3 border" />
+
+                        <!-- Info Lokasi -->
+                        <div class="text-sm text-gray-700 space-y-3 w-full">
+
+                            <!-- STATUS & WAKTU -->
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="font-semibold">Nama</div>
+                                <div class="font-semibold">Waktu</div>
+
+                                <div id="previewStatus">-</div>
+                                <div id="previewTime">-</div>
+                            </div>
+
+                            <!-- LAT LONG -->
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="font-semibold">Latitude</div>
+                                <div class="font-semibold">Longitude</div>
+
+                                <div id="previewLat">-</div>
+                                <div id="previewLong">-</div>
+                            </div>
+
+                            <!-- LOKASI -->
+                            <div>
+                                <div class="font-semibold mb-1">Lokasi</div>
+                                <div id="previewLocation" class="text-gray-600"></div>
+                            </div>
+
+                            <div class="flex gap-3 w-full justify-center">
+                                <button type="button" id="backToStep3"
+                                    class="px-6 py-2 bg-gray-200 text-gray-700 rounded-xl font-semibold">
+                                    Back
+                                </button>
+
+                                <button type="button" id="confirmStep"
+                                    class="px-6 py-2 bg-brand-red hover:bg-red-600 text-white rounded-xl font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-red focus:ring-offset-2">
+                                    Konfirmasi
+                                </button>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- <div id="descriptionWrapper">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Keterangan</label>
+                        <textarea id="addDescription" rows="3"
+                            class="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500"
+                            placeholder="Masukkan keterangan..."></textarea>
+                    </div> -->
+                    <!-- <button type="submit" id="submitBtn"
+                        class="w-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white py-3 rounded-xl font-semibold">
+                        Simpan
+                    </button> -->
+
+
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-gray-900 text-gray-300 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+                <!-- Brand & description -->
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl overflow-hidden bg-white p-1">
+                            <img src="./assets/icon-192.png" alt="Logo" class="w-full h-full object-contain" />
+                        </div>
+                        <h4 class="text-xl font-bold text-white">SIKADIR</h4>
+                    </div>
+                    <p class="text-sm">Sistem kehadiran digital untuk perusahaan Anda. Efisien, aman, dan terpercaya.
+                    </p>
+                    <div class="flex space-x-4 pt-2">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors"><i
+                                class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors"><i
+                                class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors"><i
+                                class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors"><i
+                                class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <!-- Quick Links -->
+                <div>
+                    <h5 class="text-white font-semibold mb-4">Tautan Cepat</h5>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#home" class="hover:text-white transition-colors">Home</a></li>
+                        <li><a href="#features" class="hover:text-white transition-colors">Fitur</a></li>
+                        <li><a href="#about" class="hover:text-white transition-colors">Tentang</a></li>
+                        <li><a href="#contact" class="hover:text-white transition-colors">Kontak</a></li>
+                    </ul>
+                </div>
+                <!-- Layanan -->
+                <div>
+                    <h5 class="text-white font-semibold mb-4">Layanan</h5>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="hover:text-white transition-colors">Absensi Online</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Monitoring Kehadiran</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Laporan Analitik</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Integrasi API</a></li>
+                    </ul>
+                </div>
+                <!-- Contact Info -->
+                <div>
+                    <h5 class="text-white font-semibold mb-4">Kontak</h5>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex items-start space-x-2"><i class="fas fa-map-marker-alt mt-1 text-brand-red"></i>
+                            <span>Jl. Teknologi No. 123, Jakarta</span>
+                        </li>
+                        <li class="flex items-center space-x-2"><i class="fas fa-phone text-brand-red"></i> <span>+62 21
+                                1234 5678</span></li>
+                        <li class="flex items-center space-x-2"><i class="fas fa-envelope text-brand-red"></i>
+                            <span>info@sikadir.id</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <!-- Copyright -->
+            <div class="border-t border-gray-700 pt-8 text-center text-sm">
+                <p>&copy; 2025 SIKADIR. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script type="module" src="js/home/fabButton.js"></script>
+    <script>
+        // Mobile menu toggle
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const hamburgerIcon = document.getElementById('hamburgerIcon');
+
+        hamburgerBtn.addEventListener('click', () => {
+            const expanded = hamburgerBtn.getAttribute('aria-expanded') === 'true' || false;
+            hamburgerBtn.setAttribute('aria-expanded', !expanded);
+            mobileMenu.classList.toggle('hidden');
+            // Toggle icon
+            hamburgerIcon.classList.toggle('fa-bars');
+            hamburgerIcon.classList.toggle('fa-times');
+        });
+
+        // Close mobile menu when a link is clicked
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                hamburgerBtn.setAttribute('aria-expanded', false);
+                hamburgerIcon.classList.add('fa-bars');
+                hamburgerIcon.classList.remove('fa-times');
+            });
+        });
+
+        const slides = document.querySelectorAll(".slide");
+        let currentSlide = 0;
+
+        setInterval(() => {
+            slides[currentSlide].classList.remove("opacity-100");
+            slides[currentSlide].classList.add("opacity-0");
+
+            currentSlide = (currentSlide + 1) % slides.length;
+
+            slides[currentSlide].classList.remove("opacity-0");
+            slides[currentSlide].classList.add("opacity-100");
+        }, 5000); // ganti slide tiap 3 detik
+
+        const token = localStorage.getItem("token");
+        const role = localStorage.getItem("role");
+
+        function parseJwt(token) {
+            try {
+                return JSON.parse(atob(token.split(".")[1]));
+            } catch {
+                return null;
+            }
+        }
+
+        // =========================
+        // ADMIN FLOW (NO JWT)
+        // =========================
+        if (role === "admin") {
+            // admin tidak pakai token, langsung arahkan ke admin panel
+            window.location.replace("/admin/dashboard");
+        }
+
+        // =========================
+        // USER FLOW (PAKAI JWT)
+        // =========================
+        if (token) {
+            const decoded = parseJwt(token);
+
+            if (decoded && decoded.exp) {
+                const now = Math.floor(Date.now() / 1000);
+
+                if (decoded.exp > now) {
+                    // token valid → tetap di dashboard
+                    window.location.replace("/dashboard");
+                } else {
+                    // expired → hapus
+                    localStorage.removeItem("token");
+                    localStorage.removeItem("user");
+                    localStorage.removeItem("role");
+
+                    window.location.replace("/login");
+                }
+            } else {
+                // token rusak
+                localStorage.removeItem("token");
+                localStorage.removeItem("user");
+                localStorage.removeItem("role");
+
+                window.location.replace("/login");
+            }
+        }
+
+        // Smooth scroll for anchor links (optional, already with scroll-smooth)
+        // No extra JS needed due to CSS scroll-behavior: smooth on html.
+    </script>
+
+
+    <!-- Note: Original dashboard-specific scripts and modals have been removed to focus on landing page.
+         The structure retains the header, brand, and styling base for consistency. -->
+</body>
+
+</html>

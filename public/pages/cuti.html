@@ -1,0 +1,108 @@
+<div class="page-content">
+    <div class="bg-white rounded-2xl p-6 shadow-lg">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
+
+            <!-- Kiri: Judul -->
+            <h2 class="text-2xl font-bold text-gray-800">Riwayat Cuti</h2>
+
+            <!-- Kanan: Filter + Button -->
+            <div class="flex flex-wrap items-center gap-2">
+
+                <select id="filterType" onchange="loadCutiData()"
+                    class="bg-brand-red hover:bg-brand-red-dark text-white px-4 py-2 rounded-xl transition-colors">
+                    <option value="">Semua</option>
+                    <option value="cuti">Cuti</option>
+                    <option value="izin">Izin</option>
+                    <option value="sakit">Sakit</option>
+                </select>
+
+                <input type="date" id="filterDate" onchange="loadCutiData()"
+                    class="bg-brand-red hover:bg-brand-red-dark text-white px-4 py-2 rounded-xl transition-colors">
+
+
+                <button onclick="openCutiModal()"
+                    class="fixed bottom-6 right-6 bg-brand-red hover:bg-brand-red-dark text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-colors">
+                    <i class="fas fa-plus text-xl"></i>
+                </button>
+
+            </div>
+        </div>
+
+        <!-- Cuti Summary -->
+
+
+        <div id="cutiList" class="space-y-4">
+            <!-- Data loaded dynamically -->
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CUTI -->
+<!-- MODAL CUTI -->
+<div id="cutiModal" onclick="handleOutsideClick(event)" class="fixed inset-0 bg-black/50 hidden opacity-0
+            items-center justify-center z-50 transition-opacity duration-300
+            flex">
+
+    <!-- MODAL BOX -->
+    <div id="cutiBox"
+        class="bg-white w-full max-w-lg rounded-2xl p-6 shadow-xl relative transform scale-90 opacity-0 transition-all duration-300">
+
+        <!-- CLOSE -->
+        <button onclick="closeCutiModal()" class="absolute top-3 right-3 text-gray-500 hover:text-red-500">
+            <i class="fas fa-times text-lg"></i>
+        </button>
+
+        <h2 class="text-2xl font-bold mb-4 text-gray-800">Ajukan Ketidakhadiran</h2>
+
+        <!-- PILIH TYPE -->
+        <div class="mb-5">
+            <label class="text-sm text-gray-600">Pilih Status</label>
+
+            <div class="flex gap-2 mt-2">
+
+                <button type="button" id="cutiBtn" onclick="handleStatus('cuti')"
+                    class="status-btn flex-1 text-center py-2 rounded-xl border bg-cyan-50">
+                    Cuti
+                </button>
+
+                <button type="button" id="izinBtn" onclick="handleStatus('izin')"
+                    class="status-btn flex-1 text-center py-2 rounded-xl border bg-yellow-50">
+                    Izin
+                </button>
+
+                <button type="button" id="sakitBtn" onclick="handleStatus('sakit')"
+                    class="status-btn flex-1 text-center py-2 rounded-xl border bg-red-50">
+                    Sakit
+                </button>
+
+            </div>
+        </div>
+
+        <!-- AREA FORM DINAMIS -->
+        <!-- FORM DINAMIS -->
+        <div id="dynamicForm" class="mt-4 hidden">
+
+            <!-- CUTI & IZIN -->
+            <div id="formText" class="space-y-3 hidden">
+                <input type="text" placeholder="Keterangan" class="w-full border rounded-xl p-2">
+
+                <textarea placeholder="Deskripsi" class="w-full border rounded-xl p-2"></textarea>
+            </div>
+
+            <!-- SAKIT -->
+            <div id="formSakit" class="space-y-3 hidden">
+                <input type="text" placeholder="Keterangan sakit" class="w-full border rounded-xl p-2">
+
+                <input type="file" id="uploadImg" class="w-full border rounded-xl p-2">
+
+                <img id="previewImg" class="hidden mx-auto rounded-xl w-32 h-32 object-cover">
+
+            </div>
+            <button type="button" onclick="handleSubmit()"
+                class="w-full mt-4 py-2 rounded-xl bg-brand-red text-white hover:bg-brand-red-dark transition">
+                Submit
+            </button>
+
+        </div>
+    </div>
+</div>

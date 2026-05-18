@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Registrasi - SIKADIR</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bcryptjs@2.4.3/dist/bcrypt.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" href="/assets/icon-192.png?v=99">
+    <!-- Custom Tailwind Config with brand colors -->
+    <script type="module">
+        import { tailwindConfig } from './js/admin/config/tailwindConfig.js';
+
+        window.tailwind.config = tailwindConfig;
+    </script>
+</head>
+
+<body class="bg-gradient-to-br from-indigo-50 via-white to-purple-50 min-h-screen py-6 md:py-12 px-4">
+    <div class="container mx-auto max-w-2xl">
+        <a href="/" class="fixed top-5 left-5 inline-flex items-center justify-center w-11 h-11 bg-white/80 backdrop-blur-md border border-white/50 rounded-xl shadow-lg z-50 
+    hover:bg-brand-red hover:border-brand-red hover:shadow-xl hover:scale-105 transition-all duration-200 group">
+
+            <i
+                class="fa-solid fa-house text-gray-700 group-hover:text-white text-base transition-colors duration-200"></i>
+
+        </a>
+        <!-- Step 1: Data Diri -->
+        <div id="step1" class="step active">
+            <div
+                class="bg-white rounded-3xl shadow-xl p-6 md:p-8 border border-gray-100 transform transition-all duration-300">
+                <div class="text-center mb-6 md:mb-8">
+                    <div
+                        class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-brand-red via-red-500 to-brand-red-dark rounded-2xl shadow-xl mb-4">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                    </div>
+                    <h1
+                        class="text-2xl md:text-3xl font-bold bg-gradient-to-r from-brand-red via-red-500 to-brand-red-dark bg-clip-text text-transparent mb-2">
+                        Registrasi Akun
+                    </h1>
+                    <p class="text-sm md:text-base text-gray-600">Masukkan data diri Anda dengan lengkap</p>
+                </div>
+
+                <form id="formDataDiri" class="space-y-5 md:space-y-6">
+
+                    <div>
+                        <label class="block text-sm font-semibold text-brand-red mb-2">Nama Lengkap</label>
+
+                        <input type="text" id="nama" required
+                            class="w-full px-4 py-3 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200 bg-gray-50/50 hover:bg-white"
+                            placeholder="Masukkan nama lengkap">
+                    </div>
+
+                    <!-- EMAIL & TELEPON SEJAJAR -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+
+                        <!-- Email -->
+                        <div>
+                            <label class="block text-sm font-semibold text-brand-red mb-2">Email</label>
+
+
+                            <input type="email" id="email" required
+                                class="w-full px-4 py-3 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200 bg-gray-50/50 hover:bg-white"
+                                placeholder="example@email.com">
+                        </div>
+
+                        <!-- Telepon -->
+                        <div>
+                            <label class="block text-sm font-semibold text-brand-red mb-2">Nomor Telepon</label>
+
+                            <input type="tel" id="telepon" required
+                                class="w-full px-4 py-3 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200 bg-gray-50/50 hover:bg-white"
+                                placeholder="08xxxxxxxxxx">
+                        </div>
+
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-brand-red mb-2">Password</label>
+                        <input type="password" id="password" required
+                            class="w-full px-4 py-3 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200 bg-gray-50/50 hover:bg-white"
+                            placeholder="Buat password kuat">
+                    </div>
+
+                    <button type="button" id="nextToStep2"
+                        class="w-full mt-6 md:mt-8 bg-gradient-to-r from-brand-red via-red-500 to-brand-red-dark text-white py-4 px-6 rounded-2xl font-semibold text-base md:text-lg shadow-lg hover:shadow-xl hover:from-brand-red-dark hover:to-red-600 transform hover:-translate-y-0.5 transition-all duration-200">
+                        Next
+                    </button>
+
+                    <div class="text-center pt-4">
+                        <p class="text-gray-600 text-sm">
+                            Sudah punya akun?
+                            <a href="/login"
+                                class="text-brand-red font-semibold hover:text-brand-red-dark hover:underline transition-all">
+                                Login Sekarang
+                            </a>
+                        </p>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+        <!-- Step 2: Kamera -->
+        <div id="step2" class="step hidden">
+            <div class="bg-white rounded-3xl shadow-xl p-6 md:p-8 border border-gray-100">
+                <div class="text-center mb-6 md:mb-8">
+                    <div
+                        class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-brand-red to-brand-red-dark rounded-2xl shadow-lg mb-4">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z">
+                            </path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                    </div>
+
+                    <h2 class="text-2xl md:text-3xl font-bold text-brand-gray mb-2">
+                        Ambil Foto Profil
+                    </h2>
+
+                    <p class="text-sm md:text-base text-brand-gray">
+                        Pastikan pencahayaan baik dan wajah terlihat jelas
+                    </p>
+                </div>
+
+                <div class="relative mx-auto mb-6 md:mb-8">
+                    <!-- Camera Container -->
+                    <div class="relative w-64 h-64 md:w-80 md:h-80 mx-auto">
+                        <div
+                            class="absolute inset-0 rounded-full overflow-hidden border-4 border-white shadow-2xl bg-gray-200">
+                            <video id="video" autoplay playsinline
+                                class="w-full h-full object-cover rounded-full"></video>
+                            <canvas id="canvas" class="hidden"></canvas>
+                            <div id="capturedPhoto" class="absolute inset-0 hidden bg-cover bg-center rounded-full">
+                            </div>
+                        </div>
+                        <!-- Camera Frame Decoration -->
+                        <div class="absolute -inset-2 rounded-full border-2 border-indigo-300/50 pointer-events-none">
+                        </div>
+                        <div class="absolute -inset-4 rounded-full border border-indigo-200/30 pointer-events-none">
+                        </div>
+                    </div>
+
+                    <!-- Camera Controls -->
+                    <div class="flex flex-col items-center space-y-4 mt-8">
+                        <div id="cameraControls" class="flex justify-center space-x-3 md:space-x-4">
+                            <button type="button" id="captureBtn"
+                                class="px-5 md:px-6 py-2.5 md:py-3 bg-gradient-to-r from-brand-red to-brand-red-dark hover:from-red-600 hover:to-brand-red text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-200 text-sm md:text-base flex items-center gap-2">
+
+                                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z">
+                                    </path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+
+                                Capture
+                            </button>
+                            <button type="button" id="backFromStep2"
+                                class="px-5 md:px-6 py-2.5 md:py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-xl font-semibold transition-all duration-200 text-sm md:text-base">
+                                Back
+                            </button>
+                        </div>
+
+                        <div id="photoControls" class="hidden flex justify-center space-x-3 md:space-x-4">
+                            <button type="button" id="retakeBtn"
+                                class="px-5 md:px-6 py-2.5 md:py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-xl font-semibold transition-all duration-200 text-sm md:text-base flex items-center gap-2">
+
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"
+                                    class="w-5 h-5 text-gray-700">
+                                    <path
+                                        d="M500.7 138.7L512 149.4L512 96C512 78.3 526.3 64 544 64C561.7 64 576 78.3 576 96L576 224C576 241.7 561.7 256 544 256L416 256C398.3 256 384 241.7 384 224C384 206.3 398.3 192 416 192L463.9 192L456.3 184.8C456.1 184.6 455.9 184.4 455.7 184.2C380.7 109.2 259.2 109.2 184.2 184.2C109.2 259.2 109.2 380.7 184.2 455.7C259.2 530.7 380.7 530.7 455.7 455.7C463.9 447.5 471.2 438.8 477.6 429.6C487.7 415.1 507.7 411.6 522.2 421.7C536.7 431.8 540.2 451.8 530.1 466.3C521.6 478.5 511.9 490.1 501 501C401 601 238.9 601 139 501C39.1 401 39 239 139 139C238.9 39.1 400.7 39 500.7 138.7z" />
+                                </svg>
+
+                                Retry
+                            </button>
+                            <button type="button" id="nextToStep3"
+                                class="px-5 md:px-6 py-2.5 md:py-3 bg-gradient-to-r from-brand-red to-brand-red-dark hover:from-red-600 hover:to-brand-red text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-200 text-sm md:text-base">
+                                Next
+                            </button>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Review -->
+        <div id="step3" class="step hidden">
+            <div class="bg-white rounded-3xl shadow-xl p-6 md:p-8 border border-gray-100">
+                <div class="text-center mb-6 md:mb-8">
+                    <div
+                        class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-2xl shadow-lg mb-4">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-2">Pratinjau Data</h2>
+                    <p class="text-sm md:text-base text-gray-600">Periksa kembali data Anda sebelum registrasi</p>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- Photo Preview -->
+                    <div class="text-center">
+                        <div class="relative w-28 h-28 md:w-32 md:h-32 mx-auto">
+                            <div
+                                class="absolute inset-0 rounded-full overflow-hidden border-4 border-indigo-200 shadow-lg bg-gradient-to-br from-indigo-100 to-purple-100">
+                                <img id="previewPhoto" src="" alt="Foto Profil" class="w-full h-full object-cover">
+                            </div>
+                            <div
+                                class="absolute -bottom-1 -right-1 w-6 h-6 md:w-7 md:h-7 bg-green-500 rounded-full border-2 border-white flex items-center justify-center">
+                                <svg class="w-3 h-3 md:w-4 md:h-4 text-white" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <p class="text-xs md:text-sm text-gray-500 mt-2">Foto Profil</p>
+                    </div>
+
+                    <!-- Data Review -->
+                    <div class="bg-gray-50 rounded-2xl p-4 md:p-6 space-y-3 text-center">
+
+                        <!-- Nama (Center) -->
+                        <div class="text-center">
+                            <span class="text-xs md:text-sm text-gray-500">Nama Lengkap</span>
+                            <p id="reviewNama"
+                                class="font-semibold text-gray-800 text-sm md:text-base mt-1 break-words"></p>
+                        </div>
+
+                        <!-- Email & Nomor Telepon -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 text-center">
+                            <div>
+                                <span class="text-xs md:text-sm text-gray-500">Email</span>
+                                <p id="reviewEmail"
+                                    class="font-semibold text-gray-800 text-sm md:text-base mt-1 break-words"></p>
+                            </div>
+
+                            <div>
+                                <span class="text-xs md:text-sm text-gray-500">Nomor Telepon</span>
+                                <p id="reviewTelepon"
+                                    class="font-semibold text-gray-800 text-sm md:text-base mt-1 break-words"></p>
+                            </div>
+                        </div>
+
+                        <!-- Password (Center) -->
+                        <div class="pt-3 border-t border-gray-200 text-center">
+                            <span class="text-xs md:text-sm text-gray-500">Password</span>
+
+                            <div class="flex items-center justify-center gap-2 mt-1">
+
+                                <!-- Password Text -->
+                                <p id="reviewPassword"
+                                    class="font-semibold text-gray-800 text-sm md:text-base break-all">
+                                    ••••••••
+                                </p>
+
+                                <!-- Eye Icon -->
+                                <i id="toggleIcon" class="fas fa-eye text-gray-500 cursor-pointer hover:text-gray-700"
+                                    onclick="togglePassword()"></i>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="flex flex-col-reverse md:flex-row gap-3 mt-8 md:mt-10">
+                    <button type="button" id="backFromStep3"
+                        class="md:flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 py-3 md:py-4 px-6 rounded-xl font-semibold transition-all duration-200 text-sm md:text-base">
+                        Back
+                    </button>
+                    <button type="button" id="submitRegistration"
+                        class="md:flex-1 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white py-3 md:py-4 px-6 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 text-sm md:text-base">
+                        ✅ Registrasi
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="js/register/main.js"></script>
+    <script src="js/register/step1.js"></script>
+    <script src="js/register/step2.js"></script>
+    <script src="js/register/step3.js"></script>
+
+
+</body>
+
+</html>

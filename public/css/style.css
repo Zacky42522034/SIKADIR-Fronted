@@ -1,0 +1,153 @@
+/* style.css - Responsive styles for multi-step registration */
+
+/* Step transitions */
+.step {
+  transition: all 0.3s ease-in-out;
+  animation: fadeInUp 0.4s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hidden {
+  display: none;
+}
+
+/* Video mirror effect */
+#video {
+  transform: scaleX(-1);
+}
+
+/* Button hover effects */
+button {
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+/* Input focus effects */
+input:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+/* Loading animation */
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+button.loading {
+  animation: pulse 1s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Camera flash effect */
+@keyframes flash {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.flash {
+  animation: flash 0.2s ease-in-out;
+}
+
+/* Success animation */
+@keyframes success {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.submit-success {
+  animation: success 0.3s ease-in-out;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #d21d24, #b01a20);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #b01a20, #d21d24);
+}
+
+/* Mobile optimizations */
+@media (max-width: 640px) {
+  .step {
+    animation: fadeInUp 0.3s ease-out;
+  }
+
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input {
+    font-size: 16px !important;
+  }
+}
+
+/* Tablet and desktop improvements */
+@media (min-width: 768px) {
+  .step {
+    animation: fadeInUp 0.5s ease-out;
+  }
+}
+
+/* Form validation styles */
+input:invalid:not(:placeholder-shown) {
+  border-color: #f87171;
+}
+
+input:valid:not(:placeholder-shown) {
+  border-color: #34d399;
+}
+
+/* Smooth transitions for all elements */
+* {
+  transition-property:
+    background-color, border-color, color, fill, stroke, opacity, box-shadow,
+    transform;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}

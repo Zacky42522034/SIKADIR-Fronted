@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <meta name="google" content="notranslate">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <title>Login - SIKADIR</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/login.css">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" href="/assets/icon-192.png?v=99">
+    <meta name="theme-color" content="#0f172a" />
+    <!-- Custom Tailwind Config with brand colors -->
+    <script type="module">
+        import { tailwindConfig } from './js/admin/config/tailwindConfig.js';
+
+        window.tailwind.config = tailwindConfig;
+    </script>
+</head>
+
+<body class="bg-gradient-to-br from-indigo-50 via-white to-purple-50 min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-md">
+        <!-- Logo/Brand -->
+        <div class="text-center mb-8 animate-fade-in-down">
+            <div
+                class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-brand-red via-red-500 to-brand-red-dark rounded-2xl shadow-xl mb-4">
+                <i class="fas fa-user-circle text-4xl text-white"></i>
+            </div>
+            <h1
+                class="text-3xl md:text-4xl font-bold bg-gradient-to-r from-brand-red to-brand-red-dark bg-clip-text text-transparent">
+                Selamat Datang
+            </h1>
+            <p class="text-gray-600 mt-2 text-sm md:text-base">Silakan login untuk melanjutkan</p>
+        </div>
+        <a href="/" class="fixed top-5 left-5 inline-flex items-center justify-center w-11 h-11 bg-white/80 backdrop-blur-md border border-white/50 rounded-xl shadow-lg z-50 
+    hover:bg-brand-red hover:border-brand-red hover:shadow-xl hover:scale-105 transition-all duration-200 group">
+
+            <i
+                class="fa-solid fa-house text-gray-700 group-hover:text-white text-base transition-colors duration-200"></i>
+
+        </a>
+
+        <!-- Login Card -->
+        <div
+            class="bg-white rounded-3xl shadow-xl p-6 md:p-8 border border-gray-100 transform transition-all duration-300 hover:shadow-2xl">
+            <form id="loginForm" class="space-y-6">
+                <!-- Input 1: Name/Email/NISN -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-gray-700">
+                        <i class="fas fa-user mr-2 text-brand-red/80"></i>
+                        Email
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-envelope text-gray-400"></i>
+                        </div>
+                        <input type="email" id="username"
+                            class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200 bg-gray-50/50 hover:bg-white"
+                            placeholder="Masukkan email Anda" autocomplete="username">
+                    </div>
+
+                </div>
+
+                <!-- Input 2: Password -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-gray-700">
+                        <i class="fas fa-lock mr-2 text-brand-red/80"></i>
+                        Password
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-key text-gray-400"></i>
+                        </div>
+                        <input type="password" id="password"
+                            class="w-full pl-10 pr-12 py-3 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200 bg-gray-50/50 hover:bg-white"
+                            placeholder="Masukkan password Anda" autocomplete="current-password">
+                        <button type="button" id="togglePassword"
+                            class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 transition-colors">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Additional Options -->
+                <div class="flex items-center justify-between text-sm">
+                    <label class="flex items-center space-x-2 cursor-pointer">
+                        <input type="checkbox" id="rememberMe"
+                            class="w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500">
+                        <span class="text-gray-600">Ingat saya</span>
+                    </label>
+                    <!-- <a href="#" class="text-indigo-600 hover:text-indigo-800 transition-colors">
+                        Lupa password?
+                    </a> -->
+                </div>
+
+                <!-- Login Button -->
+                <button type="submit" id="loginBtn"
+                    class="w-full bg-gradient-to-r from-brand-red to-brand-red-dark text-white py-4 px-6 rounded-2xl font-semibold text-lg shadow-lg hover:shadow-xl hover:from-red-600 hover:to-brand-red transform hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center space-x-2">
+
+                    <i class="fas fa-sign-in-alt text-white"></i>
+                    <span>Masuk</span>
+                </button>
+
+                <!-- Register Link -->
+                <div class="text-center pt-4">
+                    <p class="text-gray-600 text-sm">
+                        Belum punya akun?
+                        <a href="/register"
+                            class="text-brand-red font-semibold hover:text-brand-red-dark hover:underline transition-all">
+                            Daftar Sekarang
+                        </a>
+                    </p>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+    <script src="js/login/login.js"></script>
+
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("/sw.js");
+            });
+        }
+    </script>
+</body>
+
+</html>
