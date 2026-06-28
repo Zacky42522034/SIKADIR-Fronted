@@ -9,19 +9,38 @@ let chart1, chart2;
 // CHART 1 → HADIR PER BULAN
 // =====================
 function groupByMonth(data) {
-  const labels = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const labels = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+  ];
+
   const counts = Array(12).fill(0);
+
+  // simpan unique hadir
+  const uniqueAttendance = new Set();
 
   data.forEach(item => {
     if (!item.rawDate) return;
+    if (item.status !== "hadir") return;
 
     const d = new Date(item.rawDate);
-    if (item.status === "hadir") {
-      counts[d.getMonth()]++;
-    }
+
+    // key unik: nama + tanggal
+    const dayKey = d.toISOString().split("T")[0];
+    const key = `${item.customer}-${dayKey}`;
+
+    // skip jika sudah pernah dihitung
+    if (uniqueAttendance.has(key)) return;
+
+    uniqueAttendance.add(key);
+
+    counts[d.getMonth()]++;
   });
 
-  return { labels, data: counts };
+  return {
+    labels,
+    data: counts
+  };
 }
 
 // =====================
